@@ -5,6 +5,8 @@ from dotenv import load_dotenv
 
 from app.routes.visa_check import router as visa_router
 
+import utils.transport
+import utils.session
 load_dotenv()
 
 app = FastAPI(
@@ -13,12 +15,13 @@ app = FastAPI(
     version="0.1.0",
 )
 
-allowed_origins = os.getenv("ALLOWED_ORIGINS", "http://localhost:3000").split(",")
+is_dev = os.getenv("ENVIRONMENT", "development") == "development"
+allowed_origins = ["*"] if is_dev else os.getenv("ALLOWED_ORIGINS", "").split(",")
 
 app.add_middleware(
     CORSMiddleware,
     allow_origins=allowed_origins,
-    allow_credentials=True,
+    allow_credentials=not is_dev,  # credentials incompatible with wildcard origin
     allow_methods=["*"],
     allow_headers=["*"],
 )
